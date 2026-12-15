@@ -16,7 +16,7 @@
     "com.unity.test-framework": "1.1.30",
     "com.unity.textmeshpro": "2.1.6",
     "com.unity.ugui": "1.0.0",
-    "com.unity.uiextensions": "https://github.com/JohannesDeml/unity-ui-extensions.git",
+    "com.unity.uiextensions": "2.2.7",
     "io.tinu.asepriteimporter": "1.0.4",
     "studio.beardy.grid-layout-group": "https://github.com/mrbeardy/BeardyGridLayout.git",
     "com.unity.modules.animation": "1.0.0",
@@ -42,6 +42,13 @@
     "com.unity.modules.video": "1.0.0"
   },
   "scopedRegistries": [
+    {
+      "name": "npmjs",
+      "url": "https://registry.npmjs.org/",
+      "scopes": [
+        "com.unity.uiextensions"
+      ]
+    },
     {
       "name": "package.openupm.com",
       "url": "https://package.openupm.com",

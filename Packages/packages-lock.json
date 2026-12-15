@@ -137,11 +137,11 @@
       }
     },
     "com.unity.uiextensions": {
-      "version": "https://github.com/JohannesDeml/unity-ui-extensions.git",
+      "version": "2.2.7",
       "depth": 0,
-      "source": "git",
+      "source": "registry",
       "dependencies": {},
-      "hash": "9fadad0f729068b360ce4257df39850a3349f0a4"
+      "url": "https://registry.npmjs.org"
     },
     "io.tinu.asepriteimporter": {
       "version": "1.0.4",

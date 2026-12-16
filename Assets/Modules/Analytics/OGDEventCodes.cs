@@ -16,6 +16,10 @@ namespace Journalism.Analytics {
     ///
     /// Events with no honest match in the catalog are intentionally absent and keep the 9999
     /// default rather than being forced into a wrong type.
+    ///
+    /// game_error and load_error map to the standard's Error &amp; Diagnostic family (1700-1799).
+    /// Note that game_error's handler registration is currently commented out in AnalyticsService,
+    /// so that code is wired but dormant until the registration is restored.
     /// </summary>
     static public class OGDEventCodes {
         /// <summary>action_choice_click &#8594; ChoiceSelected (2116)</summary>
@@ -81,11 +85,17 @@ namespace Journalism.Analytics {
         /// <summary>fallback_choice_click &#8594; ChoiceSelected (2116)</summary>
         public const int FallbackChoiceClick = OGDEvents.NarrativeCommunication.Dialog.ChoiceSelected;
 
+        /// <summary>game_error &#8594; RuntimeError (1700)</summary>
+        public const int GameError = OGDEvents.Meta.ErrorDiagnostic.RuntimeError;
+
         /// <summary>hub_choice_click &#8594; ChoiceSelected (2116)</summary>
         public const int HubChoiceClick = OGDEvents.NarrativeCommunication.Dialog.ChoiceSelected;
 
         /// <summary>level_fail &#8594; AbandonSegmentLevel (3102)</summary>
         public const int LevelFail = OGDEvents.Segmentation.ExclusiveTopologicalSegments.AbandonSegmentLevel;
+
+        /// <summary>load_error &#8594; ResourceLoadFailed (1701)</summary>
+        public const int LoadError = OGDEvents.Meta.ErrorDiagnostic.ResourceLoadFailed;
 
         /// <summary>location_choice_click &#8594; ChoiceSelected (2116)</summary>
         public const int LocationChoiceClick = OGDEvents.NarrativeCommunication.Dialog.ChoiceSelected;

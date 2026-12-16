@@ -119,6 +119,8 @@ namespace Journalism.Analytics
         #region Logging Variables
 
         private OGDLog m_Log;
+        [NonSerialized] private int m_SessionCount;     // OGD 1.0 player_history
+        [NonSerialized] private int m_LevelsCompleted;  // OGD 1.0 player_history
 
         // Survey Varibles
         [SerializeField] private SurveyPanel SurveyPrefab;
@@ -307,7 +309,7 @@ namespace Journalism.Analytics
         private void LogTextClick() {
             Debug.Log("[Analytics] event: text_click" + "\n    node id: " + m_LastKnownNodeId + " || content: " + m_LastKnownNodeContent + " || speaker: " + m_LastKnownSpeaker);
             
-            using (var e = m_Log.NewEvent("text_click")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.TextClick, "text_click")) {
                 e.Param("node_id", m_LastKnownNodeId.ToString());
                 e.Param("text_content", m_LastKnownNodeContent);
                 e.Param("speaker", m_LastKnownSpeaker);
@@ -324,7 +326,7 @@ namespace Journalism.Analytics
                 // generic text dialog
                 Debug.Log("[Analytics] event: display_text_dialog" + "\n    node id:: " + m_LastKnownNodeId + " || content: " + m_LastKnownNodeContent + " || speaker: " + m_LastKnownSpeaker);
 
-                using (var e = m_Log.NewEvent("display_text_dialog")) {
+                using (var e = m_Log.NewEvent(OGDEventCodes.DisplayTextDialog, "display_text_dialog")) {
                     e.Param("node_id", m_LastKnownNodeId.ToString());
                     e.Param("text_content", m_LastKnownNodeContent);
                     e.Param("speaker", m_LastKnownSpeaker);
@@ -351,7 +353,7 @@ namespace Journalism.Analytics
                 { "useful_weight", m_TargetBreakdown.UsefulWeight }
             };
 
-            using (var e = m_Log.NewEvent("display_breakdown_dialog")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.DisplayBreakdownDialog, "display_breakdown_dialog")) {
                 e.Param("final_breakdown", JsonConvert.SerializeObject(final_breakdown));
                 e.Param("target_breakdown", JsonConvert.SerializeObject(target_breakdown));
             }
@@ -363,7 +365,7 @@ namespace Journalism.Analytics
 
             List<StoryScrapQuality> current_quality = GenerateStoryScrapQualityList();
 
-            using (var e = m_Log.NewEvent("display_snippet_quality_dialog")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.DisplaySnippetQualityDialog, "display_snippet_quality_dialog")) {
                 e.Param("final_breakdown", JsonConvert.SerializeObject(current_quality));
             }
         }
@@ -382,7 +384,7 @@ namespace Journalism.Analytics
             // Debug.Log("[Analytics]      ALIGNMENT: " + story_alignment);
 
 
-            using (var e = m_Log.NewEvent("display_feedback_dialog")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.DisplayFeedbackDialog, "display_feedback_dialog")) {
                 e.Param("node_id", node_id);
                 e.Param("text_content", text_content);
                 e.Param("story_score", story_score);
@@ -403,7 +405,7 @@ namespace Journalism.Analytics
                 choices.Add(option.TargetId.ToString());
             }
 
-            using (var e = m_Log.NewEvent("display_choices")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.DisplayChoices, "display_choices")) {
                 e.Param("context", context.ToString());
                 e.Param("choices", JsonConvert.SerializeObject(choices));
             }
@@ -423,7 +425,7 @@ namespace Journalism.Analytics
             int time_cost = (int)choice.TimeCost;
             bool time_cost_is_mystery = choice.QuestionMark.IsActive() && choice.QuestionMark.enabled;
 
-            using (var e = m_Log.NewEvent("hub_choice_click")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.HubChoiceClick, "hub_choice_click")) {
                 e.Param("text_content", text_content);
                 e.Param("node_id", node_id);
                 e.Param("next_node_id", next_node_id);
@@ -443,7 +445,7 @@ namespace Journalism.Analytics
             int time_cost = (int)choice.TimeCost;
             bool time_cost_is_mystery = choice.QuestionMark.IsActive() && choice.QuestionMark.enabled;
 
-            using (var e = m_Log.NewEvent("time_choice_click")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.TimeChoiceClick, "time_choice_click")) {
                 e.Param("text_content", text_content);
                 e.Param("current_node_id", current_node_id);
                 e.Param("next_node_id", next_node_id);
@@ -461,7 +463,7 @@ namespace Journalism.Analytics
             string next_node_id = choice.TargetId.ToString();
             string next_location = choice.LocationId.IsEmpty ? "N/A" : Assets.Location(choice.LocationId).Name;
 
-            using (var e = m_Log.NewEvent("location_choice_click")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.LocationChoiceClick, "location_choice_click")) {
                 e.Param("text_content", text_content);
                 e.Param("current_node_id", current_node_id);
                 e.Param("next_node_id", next_node_id);
@@ -477,7 +479,7 @@ namespace Journalism.Analytics
             string current_node_id = m_LastKnownNodeId.ToString();
             string next_node_id = choice.TargetId.ToString();
 
-            using (var e = m_Log.NewEvent("once_choice_click")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.OnceChoiceClick, "once_choice_click")) {
                 e.Param("text_content", text_content);
                 e.Param("current_node_id", current_node_id);
                 e.Param("next_node_id", next_node_id);
@@ -491,7 +493,7 @@ namespace Journalism.Analytics
             string text_content = m_LastKnownNodeContent;
             string current_node_id = m_LastKnownNodeId.ToString();
 
-            using (var e = m_Log.NewEvent("continue_choice_click")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.ContinueChoiceClick, "continue_choice_click")) {
                 e.Param("text_content", text_content);
                 e.Param("current_node_id", current_node_id);
             }
@@ -504,7 +506,7 @@ namespace Journalism.Analytics
             string text_content = m_LastKnownNodeContent;
             string current_node_id = m_LastKnownNodeId.ToString();
 
-            using (var e = m_Log.NewEvent("action_choice_click")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.ActionChoiceClick, "action_choice_click")) {
                 e.Param("text_content", text_content);
                 e.Param("current_node_id", current_node_id);
             }
@@ -519,7 +521,7 @@ namespace Journalism.Analytics
             string next_node_id = choice.TargetId.ToString();
 
 
-            using (var e = m_Log.NewEvent("fallback_choice_click")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.FallbackChoiceClick, "fallback_choice_click")) {
                 e.Param("text_content", text_content);
                 e.Param("current_node_id", current_node_id);
                 e.Param("next_node_id", next_node_id);
@@ -531,7 +533,7 @@ namespace Journalism.Analytics
             Debug.Log("[Analytics] event: open_stats_tab");
 
             // no event data
-            m_Log.NewEvent("open_stats_tab");
+            m_Log.NewEvent(OGDEventCodes.OpenStatsTab, "open_stats_tab");
         }
 
         // close stats tab
@@ -539,7 +541,7 @@ namespace Journalism.Analytics
             Debug.Log("[Analytics] event: close_stats_tab");
 
             // no event data
-            m_Log.NewEvent("close_stats_tab");
+            m_Log.NewEvent(OGDEventCodes.CloseStatsTab, "close_stats_tab");
         }
 
         // open map tab
@@ -555,7 +557,7 @@ namespace Journalism.Analytics
                 }
             }
 
-            using (var e = m_Log.NewEvent("open_map_tab")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.OpenMapTab, "open_map_tab")) {
                 e.Param("current_location", current_location);
                 e.Param("locations_list", JsonConvert.SerializeObject(locations_list));
             }
@@ -575,7 +577,7 @@ namespace Journalism.Analytics
                 }
             }
 
-            using (var e = m_Log.NewEvent("open_choice_map")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.OpenChoiceMap, "open_choice_map")) {
                 e.Param("current_location", current_location);
                 e.Param("locations_list", JsonConvert.SerializeObject(locations_list));
             }
@@ -586,7 +588,7 @@ namespace Journalism.Analytics
             Debug.Log("[Analytics] event: close_map_tab");
 
             // no event data
-            m_Log.NewEvent("close_map_tab");
+            m_Log.NewEvent(OGDEventCodes.CloseMapTab, "close_map_tab");
         }
 
         // open impact map
@@ -601,7 +603,7 @@ namespace Journalism.Analytics
                 feedback_texts.Add(item.RichText);
             }
 
-            using (var e = m_Log.NewEvent("open_impact_map")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.OpenImpactMap, "open_impact_map")) {
                 e.Param("feeback_ids", JsonConvert.SerializeObject(feedback_ids));
                 e.Param("feedback_texts", JsonConvert.SerializeObject(feedback_texts));
             }
@@ -612,7 +614,7 @@ namespace Journalism.Analytics
             Debug.Log("[Analytics] event: close_impact_map");
 
             // no event data
-            m_Log.NewEvent("close_impact_map");
+            m_Log.NewEvent(OGDEventCodes.CloseImpactMap, "close_impact_map");
         }
 
         // reached checkpoint
@@ -621,7 +623,7 @@ namespace Journalism.Analytics
 
             string node_id = m_LastKnownNodeId.ToString();
 
-            using (var e = m_Log.NewEvent("reached_checkpoint")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.ReachedCheckpoint, "reached_checkpoint")) {
                 e.Param("node_id", node_id);
             }
         }
@@ -641,7 +643,7 @@ namespace Journalism.Analytics
                 updatedStats.Add((StatId)i, adjust);
             }
 
-            using (var e = m_Log.NewEvent("stat_update")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.StatUpdate, "stat_update")) {
                 e.Param("node_id", node_id);
                 e.Param("stats", JsonConvert.SerializeObject(updatedStats));
             }
@@ -654,7 +656,7 @@ namespace Journalism.Analytics
             string node_id = m_LastKnownNodeId.ToString();
             string image_name = ParseFileName(path);
 
-            using (var e = m_Log.NewEvent("change_background_image")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.ChangeBackgroundImage, "change_background_image")) {
                 e.Param("node_id", node_id);
                 e.Param("image_name", image_name);
             }
@@ -671,7 +673,7 @@ namespace Journalism.Analytics
             string node_id = m_LastKnownNodeId.ToString();
             string image_name = ParseFileName(path);
 
-            using (var e = m_Log.NewEvent("show_popup_image")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.ShowPopupImage, "show_popup_image")) {
                 e.Param("is_animated", is_animated);
                 e.Param("node_id", node_id);
                 e.Param("image_name", image_name);
@@ -685,7 +687,7 @@ namespace Journalism.Analytics
 
             string new_location_id = locId.IsEmpty ? "N/A" : Assets.Location(locId).Name;
 
-            using (var e = m_Log.NewEvent("change_location")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.ChangeLocation, "change_location")) {
                 e.Param("new_location_id", new_location_id);
             }
         }
@@ -695,7 +697,7 @@ namespace Journalism.Analytics
             Debug.Log("[Analytics] event: unlocked_notebook");
 
             // no event data
-            m_Log.NewEvent("unlocked_notebook");
+            m_Log.NewEvent(OGDEventCodes.UnlockedNotebook, "unlocked_notebook");
         }
 
         // open notebook
@@ -724,7 +726,7 @@ namespace Journalism.Analytics
                     s.Data.Id.ToString()));
             }
 
-            using (var e = m_Log.NewEvent("open_notebook")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.OpenNotebook, "open_notebook")) {
                 e.Param("snippet_list", JsonConvert.SerializeObject(snippet_list));
                 e.Param("layout", JsonConvert.SerializeObject(layout_list));
             }
@@ -741,7 +743,7 @@ namespace Journalism.Analytics
 
             string attributesStr = GenerateAttributesString(snippetData);
 
-            using (var e = m_Log.NewEvent("select_snippet")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.SelectSnippet, "select_snippet")) {
                 e.Param("snippet_id", snippet_id);
                 e.Param("snippet_type", snippet_type.ToString());
                 e.Param("snippet_quality", snippet_quality.ToString());
@@ -772,7 +774,7 @@ namespace Journalism.Analytics
 
             string attributesStr = GenerateAttributesString(slot.Data);
 
-            using (var e = m_Log.NewEvent("place_snippet")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.PlaceSnippet, "place_snippet")) {
                 e.Param("layout", JsonConvert.SerializeObject(layout_list));
                 e.Param("location", location);
                 e.Param("snippet_id", snippet_id);
@@ -804,7 +806,7 @@ namespace Journalism.Analytics
 
             string attributesStr = GenerateAttributesString(slot.Data);
 
-            using (var e = m_Log.NewEvent("remove_snippet")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.RemoveSnippet, "remove_snippet")) {
                 e.Param("layout", JsonConvert.SerializeObject(layout_list));
                 e.Param("location", location);
                 e.Param("snippet_id", snippet_id);
@@ -835,7 +837,7 @@ namespace Journalism.Analytics
 
             List<StoryScrapQuality> current_quality = GenerateStoryScrapQualityList();
 
-            using (var e = m_Log.NewEvent("editor_notes_open")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.EditorNotesOpen, "editor_notes_open")) {
                 e.Param("current_breakdown", current_breakdown.ToString());
                 e.Param("target_breakdown", target_breakdown.ToString());
                 e.Param("current_quality", current_quality.ToString());
@@ -847,7 +849,7 @@ namespace Journalism.Analytics
             Debug.Log("[Analytics] event: editor_notes_close");
 
             // no event data
-            m_Log.NewEvent("editor_notes_close");
+            m_Log.NewEvent(OGDEventCodes.EditorNotesClose, "editor_notes_close");
         }
 
         // close notebook
@@ -855,7 +857,7 @@ namespace Journalism.Analytics
             Debug.Log("[Analytics] event: close_notebook");
 
             // no event data
-            m_Log.NewEvent("close_notebook");
+            m_Log.NewEvent(OGDEventCodes.CloseNotebook, "close_notebook");
         }
 
         // time limit assigned   
@@ -865,7 +867,7 @@ namespace Journalism.Analytics
             string node_id = m_LastKnownNodeId.ToString();
             float time_delta = args.Delta;
 
-            using (var e = m_Log.NewEvent("time_limit_assigned")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.TimeLimitAssigned, "time_limit_assigned")) {
                 e.Param("node_id", node_id);
                 e.Param("time_delta", time_delta);
             }
@@ -877,7 +879,7 @@ namespace Journalism.Analytics
 
             float time_left = Player.TimeRemaining();
 
-            using (var e = m_Log.NewEvent("open_timer")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.OpenTimer, "open_timer")) {
                 e.Param("time_left", time_left);
             }
         }
@@ -887,7 +889,7 @@ namespace Journalism.Analytics
             Debug.Log("[Analytics] event: close_timer");
 
             // no event data
-            m_Log.NewEvent("close_timer");
+            m_Log.NewEvent(OGDEventCodes.CloseTimer, "close_timer");
         }
 
         // time elapsed
@@ -897,7 +899,7 @@ namespace Journalism.Analytics
             string node_id = m_LastKnownNodeId.ToString();
             int how_much = args.Delta; // in minutes
 
-            using (var e = m_Log.NewEvent("time_elapsed")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.TimeElapsed, "time_elapsed")) {
                 e.Param("node_id", node_id);
                 e.Param("how_much", how_much);
             }
@@ -911,7 +913,7 @@ namespace Journalism.Analytics
             // TODO: revisit premise of leftover_time. Time doesn't expire with leftover time, there are just limits on options
             int leftover_time = 0; // in minutes 
 
-            using (var e = m_Log.NewEvent("time_expired")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.TimeExpired, "time_expired")) {
                 e.Param("node_id", node_id);
                 e.Param("leftover_time", leftover_time);
             }
@@ -942,7 +944,7 @@ namespace Journalism.Analytics
 
             string attributeStr = GenerateAttributesString(snippetData);
 
-            using (var e = m_Log.NewEvent("snippet_received")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.SnippetReceived, "snippet_received")) {
                 e.Param("node_id", node_id);
                 e.Param("snippet_id", snippet_id);
                 e.Param("snippet_type", snippet_type);
@@ -972,7 +974,7 @@ namespace Journalism.Analytics
 
             List<StoryScrapQuality> new_quality = GenerateStoryScrapQualityList();
 
-            using (var e = m_Log.NewEvent("story_updated")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.StoryUpdated, "story_updated")) {
                 e.Param("new_breakdown", JsonConvert.SerializeObject(new_breakdown));
                 e.Param("target_breakdown", JsonConvert.SerializeObject(target_breakdown));
                 e.Param("new_quality", JsonConvert.SerializeObject(new_quality));
@@ -1007,7 +1009,7 @@ namespace Journalism.Analytics
                     s.Data.Id.ToString()));
             }
 
-            using (var e = m_Log.NewEvent("story_click")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.StoryClick, "story_click")) {
                 e.Param("snippet_list", JsonConvert.SerializeObject(snippet_list));
                 e.Param("layout", JsonConvert.SerializeObject(layout_list));
             }
@@ -1029,7 +1031,7 @@ namespace Journalism.Analytics
                     s.Data.Id.ToString())); // schema lists text here, but every other list of layouts uses snippetId
             }
 
-            using (var e = m_Log.NewEvent("display_published_story")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.DisplayPublishedStory, "display_published_story")) {
                 e.Param("story_layout", JsonConvert.SerializeObject(layout_list));
             }
         }
@@ -1039,7 +1041,7 @@ namespace Journalism.Analytics
             Debug.Log("[Analytics] event: close_published_story");
 
             // no event data
-            m_Log.NewEvent("close_published_story");
+            m_Log.NewEvent(OGDEventCodes.ClosePublishedStory, "close_published_story");
         }
 
         // start level
@@ -1055,7 +1057,7 @@ namespace Journalism.Analytics
 
             int level_started = Assets.CurrentLevel.LevelIndex;
 
-            using (var e = m_Log.NewEvent("start_level")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.StartLevel, "start_level")) {
                 e.Param("level_started", level_started);
             }
         }
@@ -1066,9 +1068,12 @@ namespace Journalism.Analytics
 
             int level_completed = Assets.CurrentLevel.LevelIndex;
 
-            using (var e = m_Log.NewEvent("complete_level")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.CompleteLevel, "complete_level")) {
                 e.Param("level_completed", level_completed);
             }
+
+            m_LevelsCompleted++;
+            UpdatePlayerHistory();
         }
 
         // start endgame
@@ -1089,7 +1094,7 @@ namespace Journalism.Analytics
                 scenario = 3; // bad
             }
 
-            using (var e = m_Log.NewEvent("start_endgame")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.StartEndgame, "start_endgame")) {
                 e.Param("city_score", city_score);
                 e.Param("scenario", scenario);
             }
@@ -1098,19 +1103,25 @@ namespace Journalism.Analytics
         private void LogNewGameSuccess() {
             Debug.Log("[Analytics] event: new_game");
 
-            m_Log.NewEvent("new_game");
+            m_Log.NewEvent(OGDEventCodes.NewGame, "new_game");
+
+            m_SessionCount++;
+            UpdatePlayerHistory();
         }
 
         private void LogContinueGameSuccess() {
             Debug.Log("[Analytics] event: continue_game");
 
-            m_Log.NewEvent("continue_game");
+            m_Log.NewEvent(OGDEventCodes.ContinueGame, "continue_game");
+
+            m_SessionCount++;
+            UpdatePlayerHistory();
         }
 
         private void LogImminentFailure(List<FailType> failTypes) {
             Debug.Log("[Analytics] event: level_fail");
 
-            using (var e = m_Log.NewEvent("level_fail")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.LevelFail, "level_fail")) {
                 e.Param("fail_types", JsonConvert.SerializeObject(failTypes));
             }
         }
@@ -1121,7 +1132,7 @@ namespace Journalism.Analytics
 
             string node_id = m_LastKnownNodeId;
 
-            using (var e = m_Log.NewEvent("resumed_checkpoint")) {
+            using (var e = m_Log.NewEvent(OGDEventCodes.ResumedCheckpoint, "resumed_checkpoint")) {
                 e.Param("node_id", node_id);
                 e.Param("origin", origin.ToString());
             }
@@ -1286,6 +1297,32 @@ namespace Journalism.Analytics
                 m_Log.GameStateParam("current_stats", JsonConvert.SerializeObject(Player.Data.StatValues));
                 m_Log.GameStateParam("location", location);
             m_Log.SubmitGameState();
+
+            UpdateGameSegment();
+        }
+
+        /// <summary>
+        /// OGD 1.0: game_segment carries the level + story the event happened inside -- the
+        /// identity analysis groups on. Deliberately two short scalars: game_segment rides every
+        /// event, so each field is paid on every event.
+        /// </summary>
+        private void UpdateGameSegment() {
+            m_Log.BeginGameSegment();
+                m_Log.GameSegmentParam("level", Assets.CurrentLevel.LevelIndex);
+                m_Log.GameSegmentParam("story", Assets.CurrentLevel.name);
+            m_Log.SubmitGameSegment();
+        }
+
+        /// <summary>
+        /// OGD 1.0: player_history. Under schema 1.0 this rides the upload header once per
+        /// REQUEST (OGDLog.cs:745-747), not once per event -- but it repeats on every flush, so it
+        /// is held to two small cumulative counters that summarise prior play.
+        /// </summary>
+        private void UpdatePlayerHistory() {
+            m_Log.BeginUserData();
+                m_Log.UserDataParam("sessions", m_SessionCount);
+                m_Log.UserDataParam("levels_done", m_LevelsCompleted);
+            m_Log.SubmitUserData();
         }
 
         #endregion // Helpers

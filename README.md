@@ -79,14 +79,22 @@ small cumulative counters.
 
 ### `event_id` mapping
 
-50 of Headlines' 52 event names map to a standard type. `game_error` and `load_error` are
-**deliberately left at 9999** — the catalog has no error/diagnostic family, and they are
-engineering telemetry rather than player interaction.
+**All 52** of Headlines' event names now map to a standard type. `game_error` and `load_error` map to
+the standard's **Error & Diagnostic family (1700–1799)**, added to the event standard for exactly this
+purpose (see *Error codes* below) — they were the only two left at 9999.
+
+Note that `game_error`'s handler registration is currently commented out in `AnalyticsService`
+(`// CrashHandler.OnCrash += OnCrash;`), as is `load_error`'s
+(`// NetworkStats.OnError.Register(OnNetworkError);`). Both codes are therefore wired but **dormant**
+until those registrations are restored; this PR does not restore them, since re-enabling crash
+reporting is a separate decision from coding it correctly.
 
 | Event | `event_id` | Standard type |
 | --- | --- | --- |
 | `new_game` | 1100 | SessionStarted |
 | `continue_game` | 1102 | SessionResumed |
+| `game_error` | 1700 | RuntimeError |
+| `load_error` | 1701 | ResourceLoadFailed |
 | `continue_choice_click`, `display_text_dialog`, `text_click` | 2113 | AdvanceDialog |
 | `display_choices` | 2115 | ChoicesDisplayed |
 | `action_choice_click`, `fallback_choice_click`, `hub_choice_click`, `location_choice_click`, `once_choice_click`, `time_choice_click` | 2116 | ChoiceSelected |
@@ -121,3 +129,27 @@ capture), over a 285-event representative session derived from this file's actua
 of this batch, so the fallback (dropping `player_history`, ~+13% worst) is recorded on the card.
 Per-field at 5 events/request: `event_id` **+0 B**, `+game_segment` +20,200 B,
 `+player_history` +23,848 B.
+
+#### Error codes
+
+Retiring `game_error` / `load_error` from the 9999 default onto 1700 / 1701 costs **+0 bytes, +0.0000%**
+— re-measured, not assumed. Both the placeholder and the catalog code are four digits, so the JSON is
+the same width; but since the stream is base64-encoded and then URI-escaped (`+` and `/` each expand
+to three bytes), equal JSON width does not automatically mean equal wire bytes, so it was measured
+through the full path.
+
+| events/request | baseline B | with 1700/1701 | delta |
+| --- | --- | --- | --- |
+| 1 | 67,170 | 67,170 | **+0 B / +0.0000%** |
+| 3 | 66,582 | 66,582 | **+0 B / +0.0000%** |
+| 5 | 66,008 | 66,008 | **+0 B / +0.0000%** |
+| 10 | 65,986 | 65,986 | **+0 B / +0.0000%** |
+
+In isolation: `game_error` 398 B → 398 B, `load_error` 318 B → 318 B. The harness was control-tested
+with 3- and 5-digit ids, confirming it does detect `event_id` width changes and that the zero above is
+a real result rather than a measurement that ignores the field.
+
+This leaves the enrichment PR's **+18.21% worst case unchanged** — still the thinnest margin of the
+batch, and still inside the +20% budget, because these codes add nothing.
+
+The event standard's Error & Diagnostic family must land before these codes resolve — see the PR.

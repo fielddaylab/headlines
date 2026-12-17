@@ -1,36 +1,40 @@
 # Field Day GitHub-CI Action Workflows
 
-## Unity WebGL Build `WebGL.yml` 
-This workflow will download Unity and create a WebGL build of the project, then capture the build as an artifact and deploy to a specificed host behind a GlobalProtect Firewall. 
+`main.yml` is the only workflow in this repository.
 
-This process requires various "secrets" to be configured.
+## Unity WebGL Build `main.yml`
 
-Organizational Secrets:
+Builds the WebGL player and publishes it to the Vault staging CDN. Three jobs, all of them
+calls into the shared `VaultLearningGames/vault-publisher` workflows:
 
-* FIELDDAY_UNITY_LICENSE_2019 (see 'Unity Activiation' Below)
-* FIELDDAY_WISC_EDU_DEPLOY_HOST : The host to deploy to, like "fielddaylab.wisc.edu"
-* FIELDDAY_WISC_EDU_DEPLOY_KEY : The ssh private key to login to the DEPLOY_HOST
-* FIELDDAY_WISC_EDU_DEPLOY_USER : The ssh user to login to the DEPLOY_HOST
-* FIELDDAY_VPN_PASSWORD : The password to login to the VPN
-* FIELDDAY_VPN_USERNAME : The user to login to the VPN
+* `build` — `unity-build.yml@v1`. Skipped on `delete` events. Outputs the build as an artifact.
+* `preview` — `publish-preview.yml@v1`, `needs: build`. Uploads that artifact with `game: headlines`.
+* `remove-preview` — `publish-preview.yml@v1`, runs only when `github.event_name == 'delete'`,
+  so deleting a branch removes its preview from the CDN.
 
-Project Secrets:
+Triggers: `push`, `delete`, `workflow_dispatch`. There is no branch filter — every branch that is
+pushed gets its own build and its own preview.
 
-* DEPLOY_DIR : The directory to deploy to, like "/httpdocs/play/game/ci"
+A build lands at:
 
-UNITY_VERSION is hardcoded into this file and is linked to the activation code. 
+    https://builds.vaultlearninggames.org/fieldday/headlines/<branch>/
 
-The trigger for this action is any push to any branch in the repository.
+The slug is the `game:` input in `main.yml`.
 
-This build artifact is uploaded to a folder specific to this release version.
-The WebGL build will be placed in DEPLOY_HOST:DEPLOY_DIR/BRANCH
+Secrets, all three passed explicitly because `secrets: inherit` does not cross GitHub orgs and
+`vault-publisher` lives in another org:
 
-## Unity Activation `unity-activation.yml`
+* `UNITY_EMAIL`
+* `UNITY_PASSWORD`
+* `UNITY_SERIAL`
 
-[Should be disabled after first use]
+The Unity version is not set here. `unity-build.yml` reads it from
+`ProjectSettings/ProjectVersion.txt`, so bumping the editor in the project is enough.
 
-This workflow shows how to grab the unity license for the GitHub action workflow.  The 
-documentation for what to do with the license artifact that is produced from this workflow 
-can be found on the [Unity CI Docs](https://unity-ci.com/docs/github/activation)
+Publishing to production on Vault is a human action, taken in Vault. Nothing in this repository
+deploys to production.
 
-This worfklow only needs to be rerun when changing Unity versions 
+The repository still carries a `DEPLOY_DIR` secret, and the organization still carries the
+`FIELDDAY_*` deploy and VPN secrets, from the retired `fielddaylab.wisc.edu` rsync deploy.
+Nothing on this branch reads them; they remain because other branches still do. Do not configure
+them for a new project.
